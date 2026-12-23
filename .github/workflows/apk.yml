@@ -339,7 +339,9 @@ jobs:
           unzip -p build/apk/idroid.apk assets/airplay/H264H7.videoencoder |
             cmp - build/guest-airplay/H264H7.videoencoder
           unzip -l build/apk/idroid.apk > build/apk-contents.txt
-          for lib in libidroid_vulkan.so libvulkan_freedreno.so libvulkan_panfrost.so; do
+          # The shim is required for the bundled driver path. The Adreno Turnip driver is
+          # required on GT7 Pro; PanVK is an optional Mali driver and may be absent on Adreno builds.
+          for lib in libidroid_vulkan.so libvulkan_freedreno.so; do
             grep -q "lib/arm64-v8a/$lib\$" build/apk-contents.txt ||
               { echo "::error::APK has no lib/arm64-v8a/$lib"; exit 1; }
           done
