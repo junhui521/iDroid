@@ -341,6 +341,9 @@ jobs:
           unzip -l build/apk/idroid.apk > build/apk-contents.txt
           # The shim is required for the bundled driver path. The Adreno Turnip driver is
           # required on GT7 Pro; PanVK is an optional Mali driver and may be absent on Adreno builds.
+          echo "::group::APK native libraries"
+          grep 'lib/arm64-v8a/' build/apk-contents.txt || true
+          echo "::endgroup::"
           for lib in libidroid_vulkan.so libvulkan_freedreno.so; do
             grep -q "lib/arm64-v8a/$lib\$" build/apk-contents.txt ||
               { echo "::error::APK has no lib/arm64-v8a/$lib"; exit 1; }
