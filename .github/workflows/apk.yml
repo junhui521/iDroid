@@ -340,6 +340,7 @@ jobs:
         id: apk
         run: |
           scripts/build-apk.sh | tee build/apk.log
+          unzip -l build/apk/idroid.apk > build/apk-contents.txt
           scripts/gt7pro-check.sh
           # Every part is in it: build-apk.sh only warns about a missing one. The GT7 Pro
           # driver cache and offline build are still being validated, so a missing component
@@ -356,7 +357,6 @@ jobs:
           else
             echo "::warning::missing build/guest-airplay/H264H7.videoencoder; skipped AirPlay encoder byte comparison"
           fi
-          unzip -l build/apk/idroid.apk > build/apk-contents.txt
           # The shim is required for the bundled driver path. The Adreno Turnip driver is
           # required on GT7 Pro; PanVK is an optional Mali driver and may be absent on Adreno builds.
           echo "::group::APK native libraries"
