@@ -347,8 +347,15 @@ jobs:
           if grep '^build-apk.sh: no' build/apk.log; then
             echo "::warning::build-apk.sh reported one or more missing optional parts"
           fi
-          unzip -p build/apk/idroid.apk assets/airplay/H264H7.videoencoder |
-            cmp - build/guest-airplay/H264H7.videoencoder
+          # The AirPlay encoder is a Mac/Xcode-only guest artifact. The kept ios cache and the
+          # downloaded ios tarball are its only sources; treat a missing source as a missing
+          # optional kept part rather than failing after the APK has already been signed.
+          if [ -f build/guest-airplay/H264H7.videoencoder ]; then
+            unzip -p build/apk/idroid.apk assets/airplay/H264H7.videoencoder |
+              cmp - build/guest-airplay/H264H7.videoencoder
+          else
+            echo "::warning::missing build/guest-airplay/H264H7.videoencoder; skipped AirPlay encoder byte comparison"
+          fi
           unzip -l build/apk/idroid.apk > build/apk-contents.txt
           # The shim is required for the bundled driver path. The Adreno Turnip driver is
           # required on GT7 Pro; PanVK is an optional Mali driver and may be absent on Adreno builds.
