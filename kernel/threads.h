@@ -56,6 +56,7 @@ void registered();
 // user-interactive -4, user-initiated -2, default 0, utility +2, background/maintenance/+BG +6.
 // Host display, touch, and audio threads stay strictly ahead at -8.
 extern bool g_qos_nice;
+extern bool g_qos_background_floor;
 void qos_nice_init();
 void qos_nice_reset_self(uint32_t initial_qos = 0);
 void qos_nice_apply(uint32_t qos);

@@ -1826,6 +1826,37 @@ public final class SettingsActivity extends Activity {
             ui.row(priv, getString(R.string.settings_privilege), privilegeStatusText(),
                     R.string.settings_privilege_help, v -> choosePrivilegeMode());
         }
+        LinearLayout ultra = group("GT7 Pro 可选优化（默认关闭，先做基线对照）");
+        ultraSwitchRow(ultra, "相机亮度保护", "相机会话期间阻止来宾亮度覆盖窗口亮度；不改动广角录像链路。",
+                UltraFeatureFlags.CAMERA_BRIGHTNESS_GUARD);
+        ultraSwitchRow(ultra, "相机重试退避", "区分相机占用、服务错误与硬件错误，避免反复重开相机发热。",
+                UltraFeatureFlags.CAMERA_RETRY_BACKOFF);
+        ultraSwitchRow(ultra, "网络详细诊断", "记录 DNS/TCP/TLS/App Store 阶段、耗时与错误码；不绕过证书校验。",
+                UltraFeatureFlags.NET_DIAGNOSTIC_DETAIL);
+        ultraSwitchRow(ultra, "DNS AAAA 空响应", "无 IPv6 时对 AAAA 返回空 NOERROR；不伪造 IPv6 地址。",
+                UltraFeatureFlags.NET_DNS_AAAA_EMPTY);
+        ultraSwitchRow(ultra, "后台线程降级", "降低 Maintenance/Background 线程优先级，保护前台、音频、显示线程。",
+                UltraFeatureFlags.QOS_BACKGROUND_FLOOR);
+        ultraSwitchRow(ultra, "GPU 闲置回收", "回收未引用的 Image/Surface；保留 shader pipeline 缓存。",
+                UltraFeatureFlags.GPU_IDLE_RECLAIM);
+        ultraSwitchRow(ultra, "GPU 缓存统计", "统计管线、描述符、Image 缓存命中与驻留，辅助定位卡顿。",
+                UltraFeatureFlags.GPU_CACHE_STATS);
+        ultraSwitchRow(ultra, "来宾内存账本", "统计进程 RSS、匿名页、共享内存、Image 缓冲与线程数。",
+                UltraFeatureFlags.MEMORY_GUEST_ACCOUNTING);
+        ultraSwitchRow(ultra, "低内存顺序回收", "先回收缓存和后台 workq，再处理后台进程；不杀前台。",
+                UltraFeatureFlags.MEMORY_LOWMEM_ORDER);
+        ultraSwitchRow(ultra, "空载温控节流", "负载空闲时减少后台唤醒与 GPU 驻留；前台负载保持原响应策略。",
+                UltraFeatureFlags.THERMAL_IDLE_THROTTLE);
+        ultraSwitchRow(ultra, "GPU 空闲唤醒抑制", "空闲状态减少完成线程短周期轮询；前台帧提交路径保持不变。",
+                UltraFeatureFlags.GPU_IDLE_WAKEUP);
+        ultraSwitchRow(ultra, "Jetsam 分级阈值", "按来宾水位分级回收后台扩展与缓存，保护前台常用进程。",
+                UltraFeatureFlags.MEMORY_JETSAM_THRESHOLD);
+        ultraSwitchRow(ultra, "重复崩溃熔断", "按进程/映像/指令字统计重复崩溃，达到阈值后跳过无效重试。",
+                UltraFeatureFlags.CRASH_FUSE_BREAKER);
+        ultraSwitchRow(ultra, "安装错误摘要", "记录 installd 异常分支与子进程状态，不记录凭据。",
+                UltraFeatureFlags.INSTALLER_ERROR_SUMMARY);
+        ultraSwitchRow(ultra, "帧节奏指标", "记录帧提交、swapchain 等待与 missed refresh，用于量化 jank。",
+                UltraFeatureFlags.FRAME_PACING_METRICS);
         g = group(null);
         if (current.ios())
             locationDetail = row(g, getString(R.string.location_access), getString(locationSummary()),
@@ -1833,6 +1864,11 @@ public final class SettingsActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 37) {
             lanDetail = row(g, getString(R.string.net_lan), getString(lanSummary()), v -> manageLan());
         }
+    }
+
+    private void ultraSwitchRow(LinearLayout group, String label, String detail, String key) {
+        ui.switchRow(group, label, detail, UltraFeatureFlags.enabled(this, key),
+                (button, checked) -> UltraFeatureFlags.set(this, key, checked));
     }
 
     private void language() {

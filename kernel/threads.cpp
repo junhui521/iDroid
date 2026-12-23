@@ -32,6 +32,9 @@ namespace idroid::threads {
 
 Registration g_reg;
 bool g_qos_nice = true;
+// GT7 Pro optional hard floor: background/maintenance threads are demoted one step further, while
+// foreground interactive, display, touch and audio threads keep the upstream QoS mapping.
+bool g_qos_background_floor = false;
 int g_max_active_constrained_override = 0;
 int g_fail_worker_create_count = 0;
 
@@ -45,6 +48,7 @@ int32_t self_tid() { return static_cast<int32_t>(syscall(SYS_gettid)); }
 
 void apply_nice_tid(int32_t tid, int32_t* cached, int delta) {
   if (!g_nice_usable) return;
+  if (g_qos_background_floor && (delta >= qos_nice::kNiceBackground)) ++delta;
   const int target = qos_nice::target_nice(g_base_nice, g_min_nice, delta);
   const int eff = target - g_base_nice;
   if (cached && __atomic_load_n(cached, __ATOMIC_RELAXED) == eff) return;

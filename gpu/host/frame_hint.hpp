@@ -167,6 +167,11 @@ class FrameHint {
         strncmp(comm, "rvg-surfaces-", 13) == 0 || strncmp(comm, "ImageReader-", 12) == 0 ||
         strncmp(comm, "mali-event-hand", 15) == 0)
       return ThreadKind::kVgpu;
+    // GT7 Pro: classify the short reims-vgpu handed-on completion/merge queue names that PR
+    // #4390 covers. They are frame-critical vGPU workers, not background library threads, so
+    // ADPF and frame-thread ranking do not leave them on slow cores under a busy frame.
+    if (strncmp(comm, "reims-vgpu.rt", 14) == 0 || strncmp(comm, "reims-vgpu.rt-h", 16) == 0)
+      return ThreadKind::kVgpu;
     if (strncmp(comm, "reims-vgpu", 10) == 0 || strncmp(comm, "rvg-", 4) == 0)
       return ThreadKind::kLibrary;
     return ThreadKind::kHost;

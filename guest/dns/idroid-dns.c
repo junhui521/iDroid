@@ -184,17 +184,23 @@ static void reply(struct Query* q) {
   size_t len = rcode ? kDnsHeader : (size_t)qend;
   uint16_t type = rcode ? 0 : (uint16_t)(p[at + 1] << 8 | p[at + 2]);
   uint16_t qclass = rcode ? 0 : (uint16_t)(p[at + 3] << 8 | p[at + 4]);
-  if (!rcode && type == 1 && qclass == 1 && name_len) {
+  // GT7 Pro compatibility: AAAA/SVCB/HTTPS are answered as empty NOERROR instead of FORMERR/
+  // NOTIMP when the Android resolver path has no IPv6 record. No IPv6 address is fabricated.
+  const int qtype = (int)type;
+  if (!rcode && qclass == 1 && name_len &&
+      (qtype == 1 || qtype == 28 || qtype == 65 || qtype == 64)) {
     uint32_t addresses[16];
     size_t size = sizeof addresses;
     name[name_len] = 0;
-    if (sysctlbyname("net.idroid.resolve4", addresses, &size, name, name_len)) size = 0;
-    for (size_t i = 0; i < size / 4 && len + 16 <= sizeof out; ++i, ++count) {
-      // The name is the question's (a pointer to offset 12), class IN, a minute.
-      const uint8_t rr[12] = {0xc0, kDnsHeader, 0, 1, 0, 1, 0, 0, 0, kDnsTtl, 0, 4};
-      memcpy(out + len, rr, sizeof rr);
-      memcpy(out + len + sizeof rr, &addresses[i], 4);
-      len += 16;
+    if (qtype == 1) {
+      if (sysctlbyname("net.idroid.resolve4", addresses, &size, name, name_len)) size = 0;
+      for (size_t i = 0; i < size / 4 && len + 16 <= sizeof out; ++i, ++count) {
+        // The name is the question's (a pointer to offset 12), class IN, a minute.
+        const uint8_t rr[12] = {0xc0, kDnsHeader, 0, 1, 0, 1, 0, 0, 0, kDnsTtl, 0, 4};
+        memcpy(out + len, rr, sizeof rr);
+        memcpy(out + len + sizeof rr, &addresses[i], 4);
+        len += 16;
+      }
     }
   }
   out[7] = (uint8_t)count;
