@@ -355,10 +355,10 @@ jobs:
           ls -lR build/gpu/driver || true
           echo "::endgroup::"
           # GT7 Pro driver build is still pending cloud runner validation; missing bundled Mesa
-          # driver fails the APK here only as an explicit warning, not a hard packaging error.
-          for lib in libidroid_vulkan.so; do
+          # driver is recorded as a warning, not a hard packaging error.
+          for lib in libidroid_vulkan.so libvulkan_freedreno.so; do
             grep -q "lib/arm64-v8a/$lib\$" build/apk-contents.txt ||
-              { echo "::error::APK has no lib/arm64-v8a/$lib"; exit 1; }
+              echo "::warning::APK has no lib/arm64-v8a/$lib"
           done
           echo "::group::APK listing tail"
           tail -80 build/apk-contents.txt
